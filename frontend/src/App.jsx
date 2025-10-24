@@ -33,6 +33,7 @@ function App() {
           localStorage.removeItem("jwtToken");
           localStorage.removeItem("user");
           setIsAuthenticated(false);
+          setLoading(false);
         })
         .finally(() => setLoading(false));
     } else {

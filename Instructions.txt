@@ -1,0 +1,193 @@
+SYSTEM INSTALLATION
+This application allows community members who have experienced the art installations to navigate to the
+site and complete a survey. Each survey submission is automatically stored in the Firestore database.
+When a VAI Admin logs into the platform, they can view all community responses retrieved directly from
+the database. Additionally, VAI Admins have the ability to generate reports that summarize the collected
+data, providing both visual summaries and downloadable files.
+Video Demo
+VAI Admin Perspective
+Community Member Perspective
+VAI-DataSystem | Local Setup Instructions
+Prerequisites
+Install the following tools:
+• Node.js and npm
+
+o Install via homebrew (recommended) - https://formulae.brew.sh/formula/node
+o Additional Guides:
+Download Node.js and npm
+npm installation guide
+• Python 3 (latest version)
+Download Python
+• Git
+Download Git
+You will also need:
+• A Google account (to set up the Firestore database)
+• A GitHub account (to access the repository)
+Setting up the Project Locally
+Sign-in to GitHub or click on the link below and login to GitHub
+Repository: https://github.com/iden-a/VAI-DataSystem
+Click on the ‘Fork’ button in GitHub
+Navigate to the repository you have forked, it should be under your ‘repositories’ section
+1. Open your Terminal (on Mac) / Command Line (on Windows) and type in:
+git clone git@github.com:your-username/VAI-DataSystem.git
+
+17
+
+cd VAI-DataSystem
+Frontend Setup
+1. Navigate to the frontend folder:
+cd frontend
+2. Install frontend dependencies:
+npm install
+3. Create a .env file:
+touch .env
+4. Navigate to the .gitignore file and make sure your .gitignore includes:
+**/.env
+If you accidentally push your .env to GitHub, remove it from tracking:
+git rm --cached frontend/.env
+git commit -m "remove .env from tracking"
+git push
+5. Run the frontend server:
+npm run dev
+Database Setup (Firebase)
+Video Guide (Recommended up to 3:35): Watch here
+1. Create a new Firebase project: Firebase Console
+o Project name: VAI-DataSystem
+o Use default settings
+2. Set up Firestore:
+o Click "Build" > "Firestore Database".
+o Click "Next" with default settings.
+
+18
+o Select ”Start in production mode".
+o Click "Create".
+
+3. Set up Service Account Key:
+
+o Go to Project Settings ( ⚙️icon next to "Project Overview").
+o Click Service Accounts.
+o Click “Generate new private key”
+
+19
+o A JSON file will be downloaded.
+o Rename the file to firebase_key.json.
+o Move the file into your backend directory: backend/app/firebase_key.json.
+
+Enabling Authentication
+1. In Firebase Console:
+o Navigate to "Build" > "Authentication" > "Sign-in Method".
+o Enable Email/Password sign-in.
+o Click "Save".
+
+20
+
+Registering the App on Firebase
+1. Go to https://console.firebase.google.com
+2. Select your existing project (VAI-DataSystem)
+3. In the left sidebar, click Project Settings (⚙️gear icon)
+4. Scroll down to the "Your apps" section
+Click the </> Web icon (for adding a web app)
+5. Name your app (VAI-Web), and don’t enable Firebase Hosting for now (you can skip that
+checkbox)
+6. Click Register app
+7. Copy the firebaseConfig and navigate to the frontend folder of your project
+The firebaseConfig should look like this:
+
+8. Update your environment file (.env) with the details from the firebaseConfig
+
+21
+
+Backend Setup
+1. Navigate back to the main project folder:
+cd ..
+2. Navigate to the backend folder:
+cd backend
+Create and activate a virtual environment, run this in the terminal:
+python3 -m venv venv
+IMPORTANT NOTE:
+If using Mac or Linux Device:
+o source venv/bin/activate
+If using Windows Device:
+o venv\Scripts\activate
+3. Install backend dependencies:
+pip install -r requirements.txt
+4. Create a .env file:
+touch .env
+Add the following to your .env file:
+FIREBASE_KEY_PATH=app/firebase_key.json
+FRONTEND_URL=http://localhost:5173
+Ensure your .gitignore includes:
+venv/
+.env
+app/firebase_key.json
+app/__pycache__/
+5. Run the backend server:
+python3 run.py
+
+22
+
+Once you have the frontend, backend, and database locally set up, run the project.
+Frontend - npm run dev
+Backend - python3 run.py
+
+23
+VAI DATASYSTEM – DEPLOYMENT INSTRUCTIONS
+Frontend Deployment (Vite & React)
+Deploying to Vercel
+1. Go to Vercel.
+2. Sign up and connect your GitHub repository.
+3. Select the frontend/ folder as the project root.
+Add environment variables in the Vercel dashboard under "Settings" > "Environment Variables":
+Example:
+VITE_FIREBASE_API_URL=https://your-production-api-url.com
+VITE_FIREBASE_PROJECT_ID=your-production-project-id
+Vercel will automatically build and deploy the site upon pushing to GitHub.
+Local build (Optional):
+cd frontend
+npm run build
+This generates a dist/ folder with your production static files.
+Frontend Deployment (Flask & Python)
+Deploying to Render:
+1. Go to Render.
+2. Sign up and connect your GitHub repository.
+3. Create a New Web Service:
+o Root Directory: backend/
+o Environment: Python 3
+o Build Command:
+pip install -r requirements.txt
+o Start Command:
+gunicorn run:app
+
+4. (Install gunicorn by adding it to your requirements.txt if needed.)
+5. Add Environment Variables:
+o FIREBASE_KEY_PATH=app/firebase_key.json
+o FRONTEND_URL=https://your-frontend-production-url.com
+6. Upload your firebase_key.json securely or manage credentials through Render secrets.
+Firebase Setup (Production)
+• Ensure Firestore Database Rules are secured.
+• Enable Email/Password Authentication.
+• Update Authorized Domains under Authentication Settings to include your frontend's production
+URL.
+
+24
+
+Additional Notes
+• CORS: Install and configure flask-cors if your frontend and backend are on different domains.
+• Security: Do not expose sensitive keys. Use environment variables.
+• Custom Domain (Optional): Configure a custom domain through Vercel and Render settings.
+After Deployment
+• Verify user login and database reads/writes.
+• Confirm frontend and backend URLs are working correctly.
+• Monitor deployment logs for any issues.
+Rollback Strategy
+Frontend (Vercel)
+1. Revert to the previous commit or branch in GitHub.
+2. Vercel will auto-deploy the last working state.
+3. Alternatively, trigger redeployment from Vercel dashboard using the previous deployment.
+Backend (Render)
+1. In Render dashboard, roll back to the last successful deploy from the "Deploys" tab.
+2. Revert GitHub repository to a stable commit and redeploy.
+3. Restore previous environment variables if any changes were made.
+Firebase
+• Revert Firestore rules to a prior saved state if needed.
+• Disable or undo changes to authentication methods or authorized domains if problems occur.
