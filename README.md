@@ -194,3 +194,63 @@ python3 run.py
   python3 run.py
   ```
 
+VAI DATASYSTEM – DEPLOYMENT INSTRUCTIONS
+Frontend Deployment (Vite & React)
+Deploying to Vercel
+1. Go to Vercel.
+2. Sign up and connect your GitHub repository.
+3. Select the frontend/ folder as the project root.
+Add environment variables in the Vercel dashboard under "Settings" > "Environment Variables":
+Example:
+VITE_FIREBASE_API_URL=https://your-production-api-url.com
+VITE_FIREBASE_PROJECT_ID=your-production-project-id
+Vercel will automatically build and deploy the site upon pushing to GitHub.
+Local build (Optional):
+cd frontend
+npm run build
+This generates a dist/ folder with your production static files.
+Frontend Deployment (Flask & Python)
+Deploying to Render:
+1. Go to Render.
+2. Sign up and connect your GitHub repository.
+3. Create a New Web Service:
+o Root Directory: backend/
+o Environment: Python 3
+o Build Command:
+pip install -r requirements.txt
+o Start Command:
+gunicorn run:app
+
+4. (Install gunicorn by adding it to your requirements.txt if needed.)
+5. Add Environment Variables:
+o FIREBASE_KEY_PATH=app/firebase_key.json
+o FRONTEND_URL=https://your-frontend-production-url.com
+6. Upload your firebase_key.json securely or manage credentials through Render secrets.
+Firebase Setup (Production)
+• Ensure Firestore Database Rules are secured.
+• Enable Email/Password Authentication.
+• Update Authorized Domains under Authentication Settings to include your frontend's production
+URL.
+
+24
+
+Additional Notes
+• CORS: Install and configure flask-cors if your frontend and backend are on different domains.
+• Security: Do not expose sensitive keys. Use environment variables.
+• Custom Domain (Optional): Configure a custom domain through Vercel and Render settings.
+After Deployment
+• Verify user login and database reads/writes.
+• Confirm frontend and backend URLs are working correctly.
+• Monitor deployment logs for any issues.
+Rollback Strategy
+Frontend (Vercel)
+1. Revert to the previous commit or branch in GitHub.
+2. Vercel will auto-deploy the last working state.
+3. Alternatively, trigger redeployment from Vercel dashboard using the previous deployment.
+Backend (Render)
+1. In Render dashboard, roll back to the last successful deploy from the "Deploys" tab.
+2. Revert GitHub repository to a stable commit and redeploy.
+3. Restore previous environment variables if any changes were made.
+Firebase
+• Revert Firestore rules to a prior saved state if needed.
+• Disable or undo changes to authentication methods or authorized domains if problems occur.
